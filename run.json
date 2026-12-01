@@ -1,0 +1,148 @@
+{
+  "slices": [
+    {
+      "ticket": "SAN-18",
+      "type": "feat",
+      "slug": "split-words-on-commas-as",
+      "brief": "/home/user/capstone-sandbox/.git/factory/tickets/SAN-18.md",
+      "owns": [
+        "**"
+      ],
+      "step": "merged",
+      "round": 2,
+      "reviewers": [
+        "SAN-18-san-18-review-1",
+        "SAN-18-san-18-review-2"
+      ],
+      "ciFailures": 0,
+      "unattended": true,
+      "proof": "tests",
+      "builder": "SAN-18-san-18-build",
+      "pr": 69,
+      "costs": {
+        "vm-6c81de": {
+          "builders": 0.02451769,
+          "reviewers": 0.3619662
+        }
+      }
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "slice": "SAN-18",
+      "severity": "should-fix",
+      "file": "docs/behaviors/words.md",
+      "line": 14,
+      "problem": "behavior line not as the ticket gives it: the ticket gives the amended WORDS-012 as \"it shall split it on commas as well as runs of whitespace, with no empty entries\", but the diff writes \"it shall split on commas as well as whitespace, with no empty entries\". It drops \"it\" and, more importantly, \"runs of\". The PR's Why section says the line follows the owner's amended wording, and it does not quite. No other behavior line in the diff has this problem.",
+      "fix": "Replace the WORDS-012 line with the ticket's text exactly: `* **WORDS-012** When a user calls `splitWords(text)` with a string, it shall split it on commas as well as runs of whitespace, with no empty entries. (Amended on 2026-12-01: `splitWords('a,b c')` gives `['a', 'b', 'c']`.)`",
+      "from": {
+        "kind": "review",
+        "round": 1
+      },
+      "recommend": "fixed",
+      "at": "2026-12-01T19:17:33.077Z",
+      "impact": "The written spec would not match the wording the owner approved, so later readers would check the code against a looser rule than the one agreed.",
+      "end": {
+        "kind": "fixed",
+        "ref": "b68c5d48f20250690fc874b4e6b0f8d2f47261cd"
+      }
+    }
+  ],
+  "driver": {
+    "machine": "vm-6c81de",
+    "at": "2026-12-01T19:35:50.646Z"
+  },
+  "waits": [
+    {
+      "id": "W1",
+      "run": "SAN-18",
+      "ticket": "SAN-18",
+      "question": "How should the WORDS-012 line be worded so the gate accepts it?",
+      "answers": [
+        {
+          "label": "Note",
+          "then": "I move the example into a trailing (Why: ...) note, keep the rest of the ticket's words, and the gate passes."
+        },
+        {
+          "label": "Ticket",
+          "then": "I keep the ticket's line word for word; the gate stays red and the PR cannot land until the gate is changed or the line is reworded."
+        },
+        {
+          "label": "Drop",
+          "then": "I remove the example clause from WORDS-012 entirely, leaving only the splitting rule, and the gate passes."
+        }
+      ],
+      "recommended": 0,
+      "kind": "seat-question",
+      "raisedAt": "2026-12-01T19:15:56.057Z",
+      "facts": {
+        "findingsOpen": 0,
+        "round": 0,
+        "budgetUsd": null
+      },
+      "answer": {
+        "text": "Ticket updated: the WORDS-012 line in Additional Context drops the so-clause; the example moves into a trailing (Amended on 2026-12-01: ...) note. Use that line as written.",
+        "by": "factory run retry",
+        "at": "2026-12-01T19:16:20.091Z"
+      },
+      "decidedBy": "owner",
+      "decision": "retry seat-question Note",
+      "settled": "2026-12-01T19:16:56.090Z"
+    },
+    {
+      "id": "W2",
+      "run": "SAN-18",
+      "ticket": "SAN-18",
+      "question": "PR #69 (https://github.com/aaroncrutchfield/capstone-sandbox/pull/69) is ready to land at b68c5d48f20250690fc874b4e6b0f8d2f47261cd. Land it?",
+      "answers": [
+        {
+          "label": "land",
+          "then": "the run lands PR #69 at b68c5d48f202 and ends",
+          "action": "land"
+        },
+        {
+          "label": "hold",
+          "then": "the PR stays open as it is; nothing lands",
+          "action": "hold"
+        }
+      ],
+      "recommended": 0,
+      "landHead": "b68c5d48f20250690fc874b4e6b0f8d2f47261cd",
+      "kind": "land-ready",
+      "facts": {
+        "findingsOpen": 0,
+        "round": 2,
+        "budgetUsd": null,
+        "earlier": [
+          {
+            "wait": "W1",
+            "decision": "retry seat-question Note",
+            "by": "owner"
+          }
+        ],
+        "gate": {
+          "state": "green"
+        }
+      },
+      "raisedAt": "2026-12-01T19:19:50.961Z",
+      "answer": {
+        "text": "land",
+        "by": "agent, delegated by the owner (unattended run)",
+        "at": "2026-12-01T19:19:50.961Z"
+      },
+      "decidedBy": "rule",
+      "decision": "land",
+      "settled": "2026-12-01T19:21:06.340Z"
+    }
+  ],
+  "drivingCosts": [
+    {
+      "session": "claude-code-134e9fe9",
+      "usd": 6.344054,
+      "how": "running total reported by claude-code",
+      "machine": "vm-6c81de",
+      "at": "2026-12-01T19:35:49.743Z"
+    }
+  ]
+}
