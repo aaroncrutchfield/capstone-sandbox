@@ -15,6 +15,11 @@ export const CHANGE_TYPES = ['feat', 'fix', 'docs', 'test', 'chore', 'refactor',
 /** The body's sections, in order; Slices only on a milestone landing PR. */
 export const BODY_SECTIONS = ['Summary', 'Why', 'Requirement fulfillment', 'Flags', 'Slices']
 
+/** The section a repo with `handsOn` requires: a link to the proof, or why there is none (SHIP-084). */
+const PROOF = 'Proof'
+const PROOF_PROBLEM = "the body has no '## Proof' section, which a repo that sets handsOn requires"
+const PROOF_FIX = "add a '## Proof' section after '## Flags' that links a PR comment or file showing the change works (a screenshot, a recording or test output), or says in one sentence why there is none; the check runs again when you save the body"
+
 /** Marks a requirement line may open with: met, met with a caveat, not met. */
 export const REQUIREMENT_MARKS = ['✅', '⚠️', '⚠', '❌']
 
@@ -111,10 +116,12 @@ export function checkPrBody(body, ctx) {
     const m = /^##\s+(.+?)\s*$/.exec(l)
     if (m !== null && !fenced.has(i)) headings.push({ name: m[1] ?? '', line: i })
   })
-  const want = BODY_SECTIONS.filter((s) => s !== 'Slices' || ctx.landsMilestone)
+  const want = [...BODY_SECTIONS.filter((s) => s !== 'Slices'), ...(ctx.handsOn === true ? [PROOF] : []), ...(ctx.landsMilestone ? ['Slices'] : [])]
   const found = headings.map((h) => h.name.toLowerCase())
   for (const s of want) {
-    if (!found.includes(s.toLowerCase())) add(`the body has no '## ${s}' section`, `add '## ${s}' in the template's order: ${want.join(', ')}`)
+    if (found.includes(s.toLowerCase())) continue
+    if (s === PROOF) add(PROOF_PROBLEM, PROOF_FIX)
+    else add(`the body has no '## ${s}' section`, `add '## ${s}' in the template's order: ${want.join(', ')}`)
   }
   for (const h of headings) {
     if (!want.some((s) => s.toLowerCase() === h.name.toLowerCase())) continue
@@ -122,7 +129,8 @@ export function checkPrBody(body, ctx) {
     const own = lines.slice(h.line + 1, next)
     const stop = own.findIndex((l) => /^(🤖|Closes:|Refs:|Milestone:)/i.test(l.trim()))
     if ((stop < 0 ? own : own.slice(0, stop)).every((l) => l.trim() === '')) {
-      add(`the '## ${cap(h.name.toLowerCase())}' section is empty`, `write it: the PR template says what goes under '## ${cap(h.name.toLowerCase())}'`)
+      if (h.name.toLowerCase() === PROOF.toLowerCase()) add(`the '## ${PROOF}' section is empty`, PROOF_FIX)
+      else add(`the '## ${cap(h.name.toLowerCase())}' section is empty`, `write it: the PR template says what goes under '## ${cap(h.name.toLowerCase())}'`)
     }
   }
   const known = found.filter((n) => want.some((s) => s.toLowerCase() === n))
@@ -243,9 +251,9 @@ export function checkPrBody(body, ctx) {
     add('the body has a `Milestone:` line, but this PR doesn\'t land a milestone branch', 'remove the `Milestone:` line; only the PR landing a milestone/* branch carries it')
   }
 
-  // The word budget: the footer line and the trailer block don't count (SHIP-021).
+  // The word budget: the footer line, the trailer block and a run's phase line on top, which the commit leaves out (SHIP-083), don't count (SHIP-021).
   const words = lines.reduce((n, l, i) => {
-    if ((block !== undefined && i >= block.start) || l.trim().startsWith('🤖')) return n
+    if ((block !== undefined && i >= block.start) || l.trim().startsWith('🤖') || (i === 0 && /^\*\*Run:\*\* .*\bBuild\b.*\bLand\b/.test(l.trim()))) return n
     return n + l.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length
   }, 0)
   if (words > BODY_WORD_BUDGET) {
@@ -271,7 +279,7 @@ export function trailerBlock(lines, fenced = fencedLines(lines)) {
 const HTML_TAGS = new Set(['br', 'b', 'i', 'em', 'strong', 'p', 'details', 'summary', 'sub', 'sup', 'kbd', 'code', 'pre', 'hr', 'img', 'a', 'ul', 'ol', 'li', 'table', 'tr', 'td', 'th', 'div', 'span', 'del', 'ins', 'mark', 'small'])
 
 function cap(s) {
-  return BODY_SECTIONS.find((b) => b.toLowerCase() === s) ?? s
+  return [...BODY_SECTIONS, PROOF].find((b) => b.toLowerCase() === s) ?? s
 }
 
 function short(l) {
@@ -300,6 +308,67 @@ function fencedLines(lines) {
   return inside
 }
 
+/** The slice a fix branch fixes, from its shape `<prefix>/<SLICE>-fix-<slug>`; undefined for any other branch (SHIP-007). */
+export function fixedSlice(branch, ticketPattern) {
+  const m = new RegExp(`^[^/]+/((?:${ticketPattern}))-fix-.`).exec(branch)
+  return m?.[1]
+}
+
+/**
+ * The slice a PR fixes, when its head is a fix branch into a milestone branch (SHIP-007);
+ * undefined for any other PR. An ordinary fix-type ticket into the base branch has the
+ * same head shape and closes its own ticket, so the base decides.
+ */
+export function fixedSliceInto(head, base, ticketPattern) {
+  return /^milestone\/./.test(base) ? fixedSlice(head, ticketPattern) : undefined
+}
+
+/**
+ * The one fix-branch rule for a reader with no tracker (the repo's CI, `factory pr check`,
+ * land): a fix branch into a milestone whose body has a `Refs:` line is a fix of a Done
+ * slice, read with fixBody. Undefined when the PR isn't one.
+ */
+export function fixOfDone(head, base, body, ticketPattern) {
+  const slice = fixedSliceInto(head, base, ticketPattern)
+  return slice !== undefined && refsLines(body).length > 0 ? slice : undefined
+}
+
+const REFS = /^Refs:\s*(.*?)\s*$/i
+const CLOSES = /^Closes:/i
+
+/** The body's `Refs:` lines (comments stripped), trimmed. */
+export function refsLines(body) {
+  return stripHostFooters(body).replace(/<!--[\s\S]*?-->/g, '').split('\n').map((l) => l.trim()).filter((l) => REFS.test(l))
+}
+
+/**
+ * A fix body checked by SHIP-007's rules with `Refs:` in place of `Closes:`: the body
+ * checkPrBody should read (its Refs line as the Closes line it stands for), and the
+ * findings only a fix has: a `Closes:` line, which would close the Done slice a second
+ * time, and a missing or wrong `Refs:` line.
+ */
+export function fixBody(body, slice) {
+  const findings = []
+  const add = (problem, fix) => { findings.push({ check: 'body', problem, fix }) }
+  const refs = refsLines(body)
+  const hasCloses = body.split('\n').some((l) => CLOSES.test(l.trim()))
+  if (hasCloses) {
+    add(`the body has a \`Closes:\` line, but ${slice} is already Done: closing it would close it a second time`, `replace the \`Closes:\` line with \`Refs: ${slice}\` as the body's last line`)
+  }
+  if (refs.length === 0) {
+    add(`the body has no \`Refs: ${slice}\` line, which a fix for the Done slice ${slice} rides on`, `end the body with \`Refs: ${slice}\``)
+  } else if (refs.length > 1) {
+    add(`the body has ${refs.length} \`Refs:\` lines`, `keep one, \`Refs: ${slice}\`, as the body's last line`)
+  } else if (refs[0]?.replace(/^Refs:\s*/i, '') !== slice) {
+    add(`\`Refs:\` names '${refs[0]?.replace(/^Refs:\s*/i, '') ?? ''}', not ${slice}, the slice this branch fixes`, `end the body with \`Refs: ${slice}\``)
+  }
+  // The Refs line is read as the Closes line it stands for; one is supplied when the body
+  // has neither, so the missing line is reported once (above), not twice.
+  let checkable = body.split('\n').filter((l) => !CLOSES.test(l.trim())).map((l) => l.replace(/^(\s*)Refs:/i, '$1Closes:')).join('\n')
+  if (refs.length === 0) checkable = `${checkable.replace(/\s+$/, '')}\n\nCloses: ${slice}`
+  return { checkable, findings }
+}
+
 /** The ticket pattern .factory/repo.yaml names, read without a YAML parser: plain, single- or double-quoted. */
 export function ticketPatternOf(yaml) {
   const m = /^ticketPattern:\s*(.+?)\s*$/m.exec(yaml)
@@ -316,11 +385,17 @@ function main() {
   const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH ?? '', 'utf8'))
   const pr = event.pull_request
   if (pr === undefined) { say('not a pull request event: nothing to check'); return }
-  const pattern = ticketPatternOf(readFileSync('.factory/repo.yaml', 'utf8'))
+  const yaml = readFileSync('.factory/repo.yaml', 'utf8')
+  const pattern = ticketPatternOf(yaml)
   if (pattern === undefined) { say('.factory/repo.yaml names no ticketPattern: run `factory init`'); process.exitCode = 1; return }
+  const body = pr.body ?? ''
+  // SHIP-007: a fix branch rides on its Done ticket with Refs:, as ship reads it; CI has no tracker to ask.
+  const slice = fixOfDone(pr.head?.ref ?? '', pr.base?.ref ?? '', body, pattern)
+  const fix = slice === undefined ? undefined : fixBody(body, slice)
   const findings = [
     ...checkTitle(pr.title ?? ''),
-    ...checkPrBody(pr.body ?? '', { ticketPattern: pattern, landsMilestone: /^milestone\/./.test(pr.head?.ref ?? '') }),
+    ...checkPrBody(fix?.checkable ?? body, { ticketPattern: pattern, landsMilestone: /^milestone\/./.test(pr.head?.ref ?? ''), handsOn: /^handsOn:(?![ \t]*['"]?off['"]?[ \t]*(#.*)?$)/m.test(yaml) }),
+    ...(fix?.findings ?? []),
   ]
   if (findings.length === 0) { say('the PR title and body are ready to be the commit'); return }
   for (const f of findings) say(`✗ ${f.problem}\n  fix: ${f.fix}`)

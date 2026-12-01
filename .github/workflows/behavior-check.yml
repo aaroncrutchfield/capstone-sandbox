@@ -1,0 +1,18 @@
+# Written by factory init: fails a test naming a behavior ID no docs/behaviors file defines (REPO-101).
+# .factory/behavior-check.mjs is the factory's check.
+name: behavior-check
+on:
+  pull_request:
+    branches: ["main"]
+    types: [opened, synchronize, reopened, ready_for_review]
+jobs:
+  behavior-check:
+    if: github.event.pull_request.draft == false
+    # CI_RUNNER is a JSON runner label (or list), e.g. '"ubuntu-latest"' or '["self-hosted","macOS"]'.
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node .factory/behavior-check.mjs

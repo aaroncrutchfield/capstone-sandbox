@@ -14,3 +14,6 @@ tracker: { kind: linear, team: SAN }
 baseBranch: main
 # Hands-on runs start the settings screen and drive it in a browser (RUN-100).
 handsOn: { start: node web/serve.mjs, drive: playwright, url: "http://localhost:4173/settings.html" }
+milestones: true
+# Most a cycle run may spend when started with no --cap (sandbox tickets cost about $15 each).
+cycleCap: 50
