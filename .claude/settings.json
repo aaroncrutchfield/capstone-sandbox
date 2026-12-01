@@ -9,5 +9,40 @@
   },
   "enabledPlugins": {
     "factory@factory-cli": true
+  },
+  "permissions": {
+    "allow": [
+      "Bash(factory start:*)",
+      "Bash(factory status:*)",
+      "Bash(factory log:*)",
+      "Bash(factory wait:*)",
+      "Bash(factory resume:*)",
+      "Bash(factory stop:*)",
+      "Bash(factory watch:*)",
+      "Bash(factory init:*)",
+      "Bash(factory guest:*)",
+      "Bash(factory doctor:*)",
+      "Bash(factory gate:*)",
+      "Bash(factory ship:*)",
+      "Bash(factory pr:*)",
+      "Bash(factory ticket:*)",
+      "Bash(factory plan:*)",
+      "Bash(factory cycle:*)",
+      "Bash(factory run:*)",
+      "Bash(factory session:*)",
+      "Bash(factory record:*)",
+      "Bash(factory waits:*)",
+      "Bash(factory finding:*)",
+      "Bash(factory update:*)",
+      "Bash(factory login:*)",
+      "Bash(factory standup:*)",
+      "Bash(factory retro:*)",
+      "Bash(factory idea:*)",
+      "Bash(factory release:*)",
+      "Bash(factory where:*)",
+      "Bash(factory next:*)",
+      "Bash(factory tried:*)",
+      "Bash(factory tracker:*)"
+    ]
   }
 }
