@@ -34,7 +34,7 @@ import { snakeCase } from './src/case/snake.js'
 import { kebabCase } from './src/case/kebab.js'
 ```
 
-- `splitWords(text)` splits on runs of whitespace with no empty entries: `splitWords('  to be ')` gives `['to', 'be']`. Splitting on commas as well (`splitWords('a,b c')` giving `['a', 'b', 'c']`, WORDS-012) is specified but not yet built: today that call gives `['a,b', 'c']`.
+- `splitWords(text)` splits on runs of whitespace and commas with no empty entries: `splitWords('  to be ')` gives `['to', 'be']`, and `splitWords('a,b c')` gives `['a', 'b', 'c']`.
 - `countWords(text)` counts the words, 0 for a blank string, and throws a TypeError saying "countWords needs a string" for anything else.
 - `longestWord(text)` returns the longest word, the first one on a tie, and `''` for a blank string: `longestWord('to be or not')` gives `'not'`.
 - `reverseWords(text)` returns the words in reverse order joined by single spaces: `reverseWords('  to be   or not ')` gives `'not or be to'`.
@@ -47,6 +47,6 @@ import { kebabCase } from './src/case/kebab.js'
 - `snakeCase(text)` lower-cases the words and joins them with `_`: `snakeCase('hello WORLD!')` gives `'hello_world'`.
 - `kebabCase(text)` lower-cases the words and joins them with `-`: `kebabCase('hello WORLD!')` gives `'hello-world'`.
 - Each of the four throws a TypeError saying "<name> needs a string" (for example "titleCase needs a string") for anything but a string.
-- Text already in camelCase or snake_case stays one word (`snakeCase('helloWorld')` gives `'helloworld'`), and only trailing `. , ! ?` are dropped.
+- Text already in camelCase or snake_case stays one word (`snakeCase('helloWorld')` gives `'helloworld'`), and only trailing `. , ! ?` are dropped; a comma between words splits them instead (`sentenceWords('a,b')` gives `['a', 'b']`).
 
 The behaviors behind these are listed in `docs/behaviors/words.md` (WORDS-001 to WORDS-026).

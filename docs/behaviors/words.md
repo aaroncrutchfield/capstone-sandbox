@@ -11,7 +11,7 @@
 * **WORDS-009** When I call `initials(text)` with a string, it shall return the first letter of each word, upper-cased, joined with nothing between, and '' for a blank string.
 * **WORDS-010** When I chain the helpers on one sentence, the unique words, their lengths and the initials shall agree with each other (the end-to-end test).
 * **WORDS-011** When I call `sentenceWords(text)` with a string, it shall return its words with trailing punctuation (. , ! ?) removed, and \[\] for a blank string.
-* **WORDS-012** When I call `splitWords(text)` with a string, it shall split on commas as well as whitespace: `splitWords('a,b c')` gives `['a', 'b', 'c']`.
+* **WORDS-012** When a user calls `splitWords(text)` with a string, it shall split it on commas as well as runs of whitespace, with no empty entries. (Amended on 2026-12-01: `splitWords('a,b c')` gives `['a', 'b', 'c']`.)
 * **WORDS-020** When I call `slugify(text)` with a string, it shall return its words (as `splitWords` gives them) lower-cased and joined with `-`, and '' for a blank string.
 * **WORDS-021** When I call `titleCase(text)` with a string, it shall return its words (as `sentenceWords` gives them), each with its first letter upper-cased and the rest lower-cased, joined by single spaces, and '' for a blank string.
 * **WORDS-022** When I call `camelCase(text)` with a string, it shall return its words (as `sentenceWords` gives them) joined with nothing, the first all lower-case and each later one with its first letter upper-cased and the rest lower-cased, and '' for a blank string.
