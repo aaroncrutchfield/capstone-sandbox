@@ -1,4 +1,4 @@
-// The words every case helper starts from.
+// The words every case helper starts from. Anything but a string is refused by name.
 import { sentenceWords } from '../sentence.js';
 
 // caseWords: the words every case conversion works on, refusing non-strings by name
