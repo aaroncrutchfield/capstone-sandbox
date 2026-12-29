@@ -17,6 +17,4 @@ handsOn: { start: node web/serve.mjs, drive: playwright, url: "http://localhost:
 milestones: true
 # Most a cycle run may spend when started with no --cap (sandbox tickets cost about $15 each).
 cycleCap: 50
-# Changes under these paths are hard to undo, so an unapproved one asks its owner.
-oneWay: ["src/case/**"]
 owners: { default: aaroncrutchfield }
