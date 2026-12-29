@@ -1,3 +1,4 @@
+// Turns text into kebab-case, dropping punctuation.
 import { caseWords } from './words.js';
 
 // kebabCase: words lower-cased and joined with '-'
