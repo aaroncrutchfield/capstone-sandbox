@@ -1,6 +1,6 @@
-import { formatName } from './names.js' It says hello.
+import { formatName } from './names.js'
 
-// Returns a greeting for a name.
+// Returns a greeting for a name., by name
 export function greet(name) {
   return `Hello, ${name}!`
 }
