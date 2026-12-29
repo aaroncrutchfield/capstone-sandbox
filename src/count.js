@@ -1,3 +1,4 @@
+// Counts words the way splitWords splits them.
 import { splitWords } from './words.js';
 
 // countWords: how many words a string has
