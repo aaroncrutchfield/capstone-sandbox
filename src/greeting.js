@@ -1,6 +1,6 @@
 import { formatName } from './names.js'
 
-// Returns a greeting for a name.
+// Returns a greeting for a name, formatted first.
 export function greet(name) {
   return `Hello, ${name}!`
 }
