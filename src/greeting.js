@@ -1,4 +1,4 @@
-import { formatName } from './names.js'
+import { formatName } from './names.js' It says hello.
 
 // Returns a greeting for a name.
 export function greet(name) {
